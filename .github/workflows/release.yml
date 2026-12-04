@@ -1,0 +1,55 @@
+name: release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Build exe only (no installer)
+        run: npm run tauri build -- --no-bundle
+
+      - name: Extract release notes
+        shell: bash
+        run: node scripts/release-notes.mjs --tag "${{ github.ref_name }}" --out RELEASE_NOTES.md
+
+      - name: Package win64 zip
+        shell: pwsh
+        run: |
+          $tag = "${{ github.ref_name }}"
+          $exe = "src-tauri/target/release/zsvn.exe"
+          if (-not (Test-Path $exe)) { throw "missing $exe" }
+          Compress-Archive -Path $exe, "LICENSE", "NOTICE" -DestinationPath "zsvn-win64-$tag.zip"
+          $zips = @(Get-ChildItem -Filter *.zip)
+          if ($zips.Count -ne 1) { throw "expected exactly one zip, got $($zips.Count)" }
+          $zips | ForEach-Object { Write-Host "artifact: $($_.Name)" }
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: RELEASE_NOTES.md
+          files: zsvn-win64-${{ github.ref_name }}.zip

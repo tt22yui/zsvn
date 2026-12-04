@@ -1,0 +1,8 @@
+zsvn
+Copyright 2026 zsvn contributors
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+zsvn 的界面语言与信息架构参考了开源项目 zgit 的设计经验，
+但代码库为独立实现。

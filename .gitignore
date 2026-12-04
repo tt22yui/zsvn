@@ -1,0 +1,21 @@
+# 依赖与构建产物
+node_modules/
+dist/
+.vite/
+src-tauri/target/
+src-tauri/gen/
+src-tauri/bundle/
+*.zip
+*.pdb
+*.msi
+
+# 本地验证 / 临时产物
+*.log
+RELEASE_NOTES.md
+docs/screenshots/local/
+prototype/
+.workbuddy/
+
+# 系统垃圾
+.DS_Store
+Thumbs.db
