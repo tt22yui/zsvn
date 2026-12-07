@@ -9,7 +9,7 @@ export function DiffBody({ unified, emptyText }: { unified: string; emptyText: s
   }
 
   return (
-    <>
+    <div className="allow-select">
       {rows.map((row, index) => {
         if (row.kind === 'hunk') {
           return (
@@ -40,6 +40,6 @@ export function DiffBody({ unified, emptyText }: { unified: string; emptyText: s
           </div>
         );
       })}
-    </>
+    </div>
   );
 }

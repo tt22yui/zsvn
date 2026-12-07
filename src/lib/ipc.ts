@@ -30,6 +30,10 @@ export const ipc = {
     invoke<DiffResult>('diff', { path, file, rev: rev ?? null }),
   resolve: (path: string, file: string) => invoke<void>('resolve', { path, file }),
   openFolder: (path: string) => invoke<void>('open_folder', { path }),
+  /** 打开/关闭诊断日志，返回生效后的状态。 */
+  setDiagnostics: (enabled: boolean) => invoke<boolean>('set_diagnostics', { enabled }),
+  /** 读运行期的真实开关状态（环境变量 / 命令行也可能把它打开）。 */
+  diagnosticsEnabled: () => invoke<boolean>('get_diagnostics'),
 };
 
 export function asAppError(err: unknown): AppErrorShape {

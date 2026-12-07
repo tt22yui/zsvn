@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { useApp } from '@/store';
+import { ipc } from '@/lib/ipc';
 import { useWindowFrame } from '@/hooks/useWindowFrame';
 import type { Theme } from '@/lib/types';
 import { Icon } from './Icons';
@@ -10,14 +12,53 @@ const THEME_OPTIONS: Array<{ value: Theme; label: string; hint: string; mini: st
   { value: 'warm', label: '暖沙', hint: '低蓝光', mini: 'mini-warm' },
 ];
 
+/** 与后端 `diagnostics.flag` 双写：这里只负责界面状态，后端负责"下次启动也生效"。 */
+const DIAG_KEY = 'zsvn.diagnostics';
+
 export function SettingsModal() {
   const theme = useApp((state) => state.theme);
   const setTheme = useApp((state) => state.setTheme);
   const closeModal = useApp((state) => state.closeModal);
+  const pushToast = useApp((state) => state.pushToast);
   const probe = useApp((state) => state.probe);
   const wc = useApp((state) => state.wc);
   const frame = useWindowFrame();
   const dpr = window.devicePixelRatio;
+  const [diagnostics, setDiagnostics] = useState<boolean>(
+    () => localStorage.getItem(DIAG_KEY) === '1',
+  );
+
+  // 挂载时先问后端真实状态：`--enable-log` / `ZSVN_ENABLE_LOG=1` 打开时，
+  // localStorage 里是不会有的，只看本地会显示成「关闭」，和实际相反。
+  useEffect(() => {
+    let alive = true;
+    void ipc
+      .diagnosticsEnabled()
+      .then((running) => {
+        if (!alive) return;
+        setDiagnostics(running);
+        localStorage.setItem(DIAG_KEY, running ? '1' : '0');
+      })
+      .catch(() => undefined); // IPC 失败就沿用 localStorage 的旧值
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const toggleDiagnostics = async (): Promise<void> => {
+    const wanted = !diagnostics;
+    try {
+      const applied = await ipc.setDiagnostics(wanted);
+      localStorage.setItem(DIAG_KEY, applied ? '1' : '0');
+      setDiagnostics(applied);
+      pushToast({
+        kind: applied ? 'ok' : 'warn',
+        text: applied ? '诊断日志已开启，下次启动继续记录' : '诊断日志已关闭',
+      });
+    } catch {
+      pushToast({ kind: 'warn', text: '无法切换诊断日志' });
+    }
+  };
 
   return (
     <Modal
@@ -90,6 +131,23 @@ export function SettingsModal() {
             {frame.maximized ? ' · 最大化/贴边（直角）' : ''}
           </div>
         </div>
+      </div>
+
+      <div className="set-row">
+        <div>
+          <div className="t">诊断日志</div>
+          <div className="d">
+            {diagnostics
+              ? '正在记录：只写失败路径，7 天 / 10MB 自动清理'
+              : '默认关闭：不创建日志目录、不写应用日志（WebView2 缓存在系统目录，与本开关无关）'}
+          </div>
+        </div>
+        <button
+          className={`btn sm ${diagnostics ? '' : 'is-primary'}`}
+          onClick={() => void toggleDiagnostics()}
+        >
+          {diagnostics ? '关闭' : '开启'}
+        </button>
       </div>
 
       <div className="set-row">

@@ -58,7 +58,7 @@ export function RevisionDetail() {
         {files.some((file) => file.isDir) ? <span className="chip-soft">含目录</span> : null}
       </div>
 
-      {detail.body ? <div className="rd-body">{detail.body}</div> : null}
+      {detail.body ? <div className="rd-body allow-select">{detail.body}</div> : null}
 
       <div className="rd-files">
         <div className="fh">

@@ -27,7 +27,7 @@ export function DiffModal() {
         </>
       }
     >
-      <div className="diff modal-diff">
+      <div className="diff modal-diff allow-select">
         {loading ? (
           <div className="pv-empty">正在读取差异…</div>
         ) : diff?.binary ? (

@@ -16,7 +16,7 @@ export function Toast() {
   if (!toast) return null;
 
   return (
-    <div className="toast-host" role="status">
+    <div className="toast-host" role="status" data-region="H">
       <div className={`toast is-${toast.kind}`}>
         <Icon name={toast.kind === 'ok' ? 'check' : toast.kind === 'warn' ? 'warn' : 'warn'} size={13} />
         <div className="toast-body">
@@ -24,7 +24,7 @@ export function Toast() {
           {toast.detail ? (
             <details>
               <summary>详情</summary>
-              <pre>{toast.detail}</pre>
+              <pre className="allow-select">{toast.detail}</pre>
             </details>
           ) : null}
         </div>
