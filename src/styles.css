@@ -62,6 +62,10 @@
   --add-bg: rgba(78, 201, 160, .18);
   --del: #f07b7b;
   --del-bg: rgba(240, 123, 123, .18);
+  /* 词级高亮：比整行底色（18%）再浓一档，否则看不出「这几个字变了」。
+     与 zgit 同一条取值理由：压到 34% 时 11px 代码字的对比度仍在 3:1 以上。 */
+  --add-strong: rgba(78, 201, 160, .34);
+  --del-strong: rgba(240, 123, 123, .34);
   --warn: #f0a043;
   --warn-tint: rgba(240, 160, 67, .07);
   --ring: #5f96ff;
@@ -96,6 +100,10 @@
   --add-bg: #d9ecdf;
   --del: #a8242f;
   --del-bg: #f6dee0;
+  /* 浅色下文字本来就是深色，词级底色只需比行底色再沉一点，不能压到 30% 以上，
+     否则深红 / 深绿的代码字会糊进背景。 */
+  --add-strong: rgba(11, 97, 54, .20);
+  --del-strong: rgba(168, 36, 47, .18);
   --warn: #814a06;
   --warn-tint: rgba(150, 95, 10, .07);
   --ring: #0049bd;
@@ -130,6 +138,8 @@
   --add-bg: #e2eee4;
   --del: #b52c36;
   --del-bg: #f8e6e5;
+  --add-strong: rgba(16, 104, 58, .20);
+  --del-strong: rgba(181, 44, 54, .18);
   --warn: #8b5308;
   --warn-tint: rgba(160, 105, 25, .07);
   --ring: #1a56c4;
@@ -603,6 +613,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   display: grid; grid-template-columns: 58px minmax(0, 1fr) 92px 78px; align-items: center;
   height: 34px; padding: 0 8px; border-radius: var(--r-sm); border-left: 2px solid transparent;
   color: var(--text-2); font-size: var(--fs-sm); cursor: pointer;
+  /* 浏览器级虚拟化：屏幕外的行跳过布局与绘制。历史最多滚到 2000 条（后端 MAX_WINDOW），
+     全量渲染是两万个节点；这条让滚动保持顺滑，且不需要手写虚拟列表去接管滚动位置。
+     `auto 34px` 的第二段是估算行高 —— 必须与真实 height 一致，否则滚动条长度会跳。 */
+  content-visibility: auto;
+  contain-intrinsic-size: auto 34px;
 }
 .hrow:hover { background: var(--bg-hover); }
 .hrow.is-sel { background: var(--bg-active); border-left-color: var(--accent); color: var(--text); }
@@ -834,13 +849,69 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 /* 比对窗口 */
 .dialog.diff-dlg { width: 880px; height: 620px; }
 .diff-dlg .dlg-body {
-  padding: 0; flex: 1 1 auto; min-height: 0; display: flex; overflow: hidden;
+  padding: 0; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; overflow: hidden;
 }
+/* 视图工具条：并排 / 单列 + 增删统计。放 body 顶部而不是页脚 —— 它是「怎么读这份差异」
+   的开关，和「关闭」不是一类动作。 */
+.diff-bar {
+  flex: none; height: 34px; display: flex; align-items: center; gap: 10px; padding: 0 12px;
+  border-bottom: 1px solid var(--border); background: var(--bg-sub);
+}
+.diff-bar .seg {
+  display: inline-flex; gap: 2px; padding: 2px;
+  border: 1px solid var(--border); border-radius: 7px; background: var(--bg);
+}
+.diff-bar .seg button {
+  height: 24px; padding: 0 10px; border-radius: 5px;
+  font-size: var(--fs-sm); color: var(--text-2);
+}
+.diff-bar .seg button:hover:not(:disabled) { color: var(--text); }
+.diff-bar .seg button.is-on {
+  background: var(--bg-raise); color: var(--text); font-weight: 600; box-shadow: var(--shadow-tab);
+}
+.diff-bar .seg button:disabled { opacity: .5; cursor: not-allowed; }
+.diff-stat {
+  margin-left: auto; display: flex; gap: 8px;
+  font-family: var(--mono); font-size: var(--fs-xs);
+}
+.diff-stat .add { color: var(--add); }
+.diff-stat .del { color: var(--del); }
 .modal-diff {
   flex: 1 1 auto; overflow: auto; background: var(--bg); padding: 4px 0 10px;
   font-family: var(--mono); font-size: var(--fs-xs); line-height: 19px;
 }
 .modal-diff .dl { grid-template-columns: 40px 16px minmax(0, 1fr); }
+
+/* 并排差异：左 BASE / 右 当前。四列栅格（行号 代码 | 行号 代码），
+   两列等宽；单元格 `overflow: hidden` + `min-width: 0`，超长行在这里裁掉 ——
+   要看完整长行切「单列」，那边是整块横向滚动。 */
+.sbs { min-width: 100%; padding-bottom: 6px; }
+.sbs-row {
+  display: grid; grid-template-columns: 40px minmax(0, 1fr) 40px minmax(0, 1fr);
+  align-items: baseline;
+}
+.sbs-ln {
+  text-align: right; padding-right: 9px; color: var(--text-3); opacity: .55;
+  font-size: var(--fs-2xs); user-select: none;
+}
+.sbs-cell {
+  min-width: 0; padding-right: 12px; white-space: pre; tab-size: 4;
+  overflow: hidden; text-overflow: clip;
+}
+.sbs-cell.del { background: var(--del-bg); }
+.sbs-cell.add { background: var(--add-bg); }
+/* 右半区的行号列带一条左边线：两列挨着时，左右行号容易读串。 */
+.sbs-row > :nth-child(3) { border-left: 1px solid var(--border); }
+.sbs-cell.empty { background: var(--bg-sub); }
+.sbs-cell .hl { border-radius: 2px; }
+.sbs-cell.del .hl { background: var(--del-strong); }
+.sbs-cell.add .hl { background: var(--add-strong); }
+/* hunk / 元信息行跨两列。 */
+.sbs-row.is-full {
+  display: block; padding: 0 12px; background: var(--hunk-bg);
+  color: var(--text-3); font-size: var(--fs-xs);
+}
+.sbs-row.is-full.meta { background: transparent; font-size: var(--fs-xs); }
 
 /* 冲突 */
 .cf-list-modal { display: flex; flex-direction: column; gap: 6px; }

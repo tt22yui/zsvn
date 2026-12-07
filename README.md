@@ -7,7 +7,7 @@ Tauri 2 + React 19 + TypeScript，Windows 10/11 x64。
 
 > 截图：1200×780 逻辑像素、DPR 1.25（125% 系统缩放）的 1:1 物理截图；
 > 使用 `D:/work/myproject` 的演示数据，不含真实仓库或个人信息。
-> 更多截图： [历史](docs/screenshots/history.png) · [更新](docs/screenshots/update.png) · [设置](docs/screenshots/settings.png)
+> 更多截图： [历史](docs/screenshots/history.png) · [更新](docs/screenshots/update.png) · [设置](docs/screenshots/settings.png) · [比对](docs/screenshots/diff.png)
 
 ## 能做什么
 
