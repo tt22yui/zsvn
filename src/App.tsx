@@ -17,6 +17,7 @@ import { Toast } from './components/Toast';
 import { ModalHost } from './components/ModalHost';
 import { Welcome } from './components/Welcome';
 import { ContextMenu } from './components/ContextMenu';
+import { TooltipLayer } from './components/TooltipLayer';
 
 const THEMES: Theme[] = ['dark', 'light', 'warm'];
 
@@ -121,6 +122,7 @@ export default function App() {
       <Toast />
       <ModalHost />
       <ContextMenu />
+      <TooltipLayer />
     </div>
   );
 }
