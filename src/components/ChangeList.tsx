@@ -161,7 +161,9 @@ export function ChangeList() {
           ))}
           {unstaged.length === 0 ? (
             <div className="empty-hint">
-              没有未纳入的文件。刷新后仍然为空，说明工作副本是干净的。
+              <Icon name="check" size={16} />
+              <b>没有未纳入的文件</b>
+              <span>刷新后仍然为空，说明工作副本是干净的。</span>
             </div>
           ) : null}
         </div>
@@ -191,7 +193,9 @@ export function ChangeList() {
           ))}
           {staged.length === 0 ? (
             <div className="empty-hint">
-              没有待提交的文件。勾选上面的文件，它们才会进入本次提交。
+              <Icon name="plus" size={16} />
+              <b>还没有待提交的文件</b>
+              <span>勾选上面的文件，它们才会进入本次提交。</span>
             </div>
           ) : null}
         </div>

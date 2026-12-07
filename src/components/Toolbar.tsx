@@ -1,5 +1,6 @@
 import { useApp } from '@/store';
 import { baseName, branchLabel, relTime } from '@/lib/format';
+import { focusCommitBoxSoon } from '@/lib/focus-commit';
 import { Icon } from './Icons';
 
 export function Toolbar() {
@@ -98,25 +99,25 @@ export function Toolbar() {
           </button>
         </div>
 
-        <div className="tool-split">
-          <button
-            className="btn tool-2l"
-            disabled={Boolean(busy)}
-            onClick={() => openModal('commit')}
-            title="提交影子清单里的文件（svn commit）"
-          >
-            <Icon name="check" size={16} />
-            <span className="tl">
-              <span className="tl-cap">{relTime(lastCommitAt) || '暂无提交'}</span>
-              <span className="tl-main">
-                提交 {staged.length > 0 ? <span className="tl-n">{staged.length}</span> : null}
-              </span>
+        <button
+          className="btn tool-2l is-solo"
+          disabled={Boolean(busy)}
+          onClick={() => {
+            if (view !== 'changes') {
+              setView('changes');
+            }
+            focusCommitBoxSoon();
+          }}
+          title="把光标放到右栏的提交信息框（Ctrl + K）"
+        >
+          <Icon name="check" size={16} />
+          <span className="tl">
+            <span className="tl-cap">{relTime(lastCommitAt) || '暂无提交'}</span>
+            <span className="tl-main">
+              提交 {staged.length > 0 ? <span className="tl-n">{staged.length}</span> : null}
             </span>
-          </button>
-          <button className="tool-caret" title="提交选项" onClick={() => openModal('commit')}>
-            <Icon name="chev" size={12} />
-          </button>
-        </div>
+          </span>
+        </button>
       </div>
 
       <div className="toolbar-right">

@@ -3,6 +3,7 @@ import { useApp } from './store';
 import { useWindowDrag } from './hooks/useWindowDrag';
 import { useWindowFrame } from './hooks/useWindowFrame';
 import { useContextMenuGuard } from './hooks/useContextMenu';
+import { focusCommitBoxSoon } from './lib/focus-commit';
 import type { Theme } from './lib/types';
 import { Titlebar } from './components/Titlebar';
 import { Toolbar } from './components/Toolbar';
@@ -64,7 +65,8 @@ export default function App() {
         }
         if (key === 'k') {
           event.preventDefault();
-          openModal('commit');
+          setView('changes');
+          focusCommitBoxSoon();
           return;
         }
         if (key === ',') {

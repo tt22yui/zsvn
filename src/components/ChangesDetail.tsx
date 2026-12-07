@@ -147,7 +147,11 @@ export function ChangesDetail() {
             <div className="pv-empty">正在读取差异…</div>
           ) : !selectedFile ? (
             <div className="pv-empty">
-              <div className="box">点一行文件，这里会显示它相对 BASE 的差异。</div>
+              <div className="box">
+                <Icon name="file" size={22} />
+                <b>还没有选中文件</b>
+                <span>点一行文件，这里会显示它相对 BASE 的差异。</span>
+              </div>
             </div>
           ) : diff?.binary ? (
             <div className="pv-empty">

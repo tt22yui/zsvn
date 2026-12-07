@@ -72,9 +72,13 @@ export function HistoryList() {
 
         {filtered.length === 0 ? (
           <div className="empty-hint">
-            {log.length === 0
-              ? '还没有读到历史。检查网络或仓库权限后刷新。'
-              : '已加载的修订里没有匹配项。加载更多后再试。'}
+            <Icon name={log.length === 0 ? 'clock' : 'search'} size={16} />
+            <b>{log.length === 0 ? '还没有读到历史' : '没有匹配的修订'}</b>
+            <span>
+              {log.length === 0
+                ? '检查网络或仓库权限后刷新。'
+                : '已加载的修订里没有匹配项，加载更多后再试。'}
+            </span>
           </div>
         ) : null}
 

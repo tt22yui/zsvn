@@ -1,7 +1,6 @@
 import { useApp } from '@/store';
 import type { ModalName } from '@/lib/types';
 import { CheckoutModal } from './CheckoutModal';
-import { CommitModal } from './CommitModal';
 import { ConflictModal } from './ConflictModal';
 import { DiffModal } from './DiffModal';
 import { SettingsModal } from './SettingsModal';
@@ -21,8 +20,6 @@ function renderModal(modal: Exclude<ModalName, null>) {
       return <CheckoutModal />;
     case 'update':
       return <UpdateModal />;
-    case 'commit':
-      return <CommitModal />;
     case 'settings':
       return <SettingsModal />;
     case 'diff':

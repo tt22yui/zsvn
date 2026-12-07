@@ -323,6 +323,15 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .tool-caret:hover { color: var(--text); }
 .tool-caret svg { width: 12px; height: 12px; }
 
+/* 「提交」没有 caret：它不像「更新」那样还有第二个动作可展开 ——
+   原来那颗 caret 打开的弹窗，与右栏常驻的提交卡是同一件事的两张脸。
+   单颗按钮沿用 40px 两行规格（宽度 = 原主按钮 104 + caret 32），底色从
+   `.tool-split` 挪到按钮自己身上，否则它是一块没有底的空按钮。 */
+.btn.tool-2l.is-solo {
+  width: 136px; padding: 0 14px; background: var(--bg-split); border-radius: var(--r-lg);
+}
+.btn.tool-2l.is-solo:hover:not(:disabled) { background: var(--bg-hover); }
+
 /* 通用按钮 */
 .btn {
   display: inline-flex; align-items: center; justify-content: center; gap: 6px;
@@ -341,7 +350,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 /* 主体 */
 .body { flex: 1 1 auto; display: flex; min-height: 0; }.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); }
 .list-panel { flex: 0 0 calc((100% - 220px) * .56); border-right: 1px solid var(--border); }
-.detail-panel { flex: 1 1 auto; }
+/* 浅色 / 暖沙下把列表抬到 --bg-raise：这两套主题的 --bg 与 --bg-sub 只差 9 个色阶
+   （#e6e9ee vs #dde2e9），分层几乎看不见。深色相反——--bg 比 --bg-sub 深，中间本来
+   就是凹槽，再抬亮反而会把「列表」做成最前面的一张纸。 */
+[data-theme="light"] .list-panel,
+[data-theme="warm"] .list-panel { background: var(--bg-raise); }
+/* 详情面板沉一档：三栏如果都用 --bg，中间和右侧会糊成一整块，只剩 1px 线。
+   与 zgit 同一套分层——侧栏、详情用 --bg-sub，列表用 --bg，中间自然浮起来。 */
+.detail-panel { flex: 1 1 auto; background: var(--bg-sub); }
 
 /* C · 侧栏 */
 .sidebar {
@@ -358,7 +374,10 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   font-size: 12px; color: var(--text);
 }
 .side-search input::placeholder { color: var(--text-3); }
-.side-scroll { flex: 1 1 auto; overflow-y: auto; padding: 4px 8px 8px; }
+/* 内容少时不要让 note 被 `margin-top: auto` 甩到底部：那会在侧栏中间空出一大块，
+   而说明文字孤零零贴在窗口下沿（历史视图只有两个分组时最明显）。现在内容在上、
+   说明紧随其后，空白留在最底下，读起来是一段连续的侧栏而不是两块。 */
+.side-scroll { flex: 0 1 auto; min-height: 0; overflow-y: auto; padding: 4px 8px 8px; }
 .side-section { margin-bottom: 8px; }
 .side-title {
   display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px;
@@ -379,7 +398,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .side-row.url .nm { font-family: var(--mono); color: var(--text-3); }
 .side-hint { padding: 2px 8px 0 29px; font-size: 11px; color: var(--text-3); line-height: 1.6; }
 .side-note {
-  margin-top: auto; padding: 10px 10px 12px; font-size: 11px; line-height: 1.65; color: var(--text-3);
+  margin-top: 10px; padding: 10px 10px 12px; font-size: 11px; line-height: 1.65; color: var(--text-3);
   border-top: 1px solid var(--border); display: flex; gap: 6px; align-items: flex-start;
 }
 .side-note .ic { margin-top: 1px; flex: none; opacity: .8; }
@@ -411,9 +430,12 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .notice .link { margin-left: auto; }
 
 /* 两框 */
-.chg-pane { display: flex; flex-direction: column; min-height: 0; }
+/* 两块固定各占一半（`flex: 1 1 0`），与内容多少无关。
+   原来只有「待提交」框是 `1 1 auto`：它按剩余空间撑满，而「未纳入」按内容高度，
+   于是未纳入一多、待提交一空，整块版面就塌向一边，下半屏留一大片空。
+   空的那一侧也占一半，由框内的空态去填。 */
+.chg-pane { display: flex; flex-direction: column; min-height: 0; flex: 1 1 0; }
 .chg-pane + .chg-pane { border-top: 1px solid var(--border); }
-.chg-pane.is-staged { flex: 1 1 auto; }
 .pane-head {
   height: 30px; flex: 0 0 30px; display: flex; align-items: center; gap: 7px;
   padding: 0 12px; background: var(--bg-sub); border-bottom: 1px solid var(--border);
@@ -426,7 +448,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 .pane-head .pane-hint { color: var(--text-3); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pane-head .link { margin-left: auto; flex: none; }
-.rows { overflow-y: auto; padding: 3px 6px 4px; }
+/* 每个框自己滚：父级分配高度，内容多也不会把另一个框顶出视口。 */
+.rows { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 3px 6px 6px; }
 .file-row {
   display: flex; align-items: center; gap: 8px; height: 28px; padding: 0 6px; border-radius: var(--r-sm);
   color: var(--text-2); font-size: 12px; cursor: pointer; border-left: 2px solid transparent;
@@ -462,7 +485,17 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .file-row.is-sel .fp b { font-weight: 600; }
 .row-stat { font-family: var(--mono); font-size: 11px; color: var(--text-3); flex: none; }
 .row-lock { color: var(--warn); display: grid; place-items: center; }
-.empty-hint { padding: 14px 10px; font-size: 12px; color: var(--text-3); line-height: 1.7; }
+/* 空态：一句灰字改成「图标 + 小标题 + 说明」的居中块。
+   原来是一行 12px 灰字贴在框顶，看着像加载失败留下的残句；空态是界面的一部分，
+   它得先把「这里为什么是空的」说清楚，再让整块区域有视觉重心。 */
+.empty-hint {
+  display: grid; justify-items: center; gap: 4px;
+  margin: 6px 4px; padding: 18px 12px;
+  font-size: 12px; color: var(--text-3); line-height: 1.7; text-align: center;
+}
+.empty-hint .ic { color: var(--text-3); opacity: .65; margin-bottom: 2px; }
+.empty-hint b { font-weight: 600; color: var(--text-2); }
+.empty-hint span { max-width: 260px; }
 .panel-foot {
   margin-top: auto; flex: 0 0 30px; display: flex; align-items: center; gap: 14px;
   padding: 0 12px; border-top: 1px solid var(--border); font-size: 11px; color: var(--text-3);
@@ -509,7 +542,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .cc-note-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cc-note .ic { color: var(--text-3); }
 
-.preview { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+/* 预览是一张压在面板上的「代码纸」：比提交卡深一档，抬头条再用 --bg-sub 浮起来，
+   于是右栏读起来是「表单 + 纸」两层，而不是一整片同色。 */
+.preview { flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
 .preview-head {
   height: 34px; flex: 0 0 34px; display: flex; align-items: center; gap: 8px;
   padding: 0 12px; border-bottom: 1px solid var(--border); background: var(--bg-sub);
@@ -538,7 +573,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .dl.hunk .ln { opacity: 1; }
 .dl.meta { color: var(--text-3); font-size: 10.5px; }
 .pv-empty { flex: 1; display: grid; place-items: center; padding: 24px; color: var(--text-3); font-size: 12px; }
-.pv-empty .box { max-width: 320px; line-height: 1.8; text-align: center; }
+.pv-empty .box { display: grid; justify-items: center; gap: 5px; max-width: 320px; line-height: 1.8; text-align: center; }
+.pv-empty .box .ic { opacity: .55; margin-bottom: 2px; }
+.pv-empty .box b { color: var(--text-2); font-weight: 600; font-size: 12px; }
 .chip-soft {
   height: 22px; display: inline-flex; align-items: center; gap: 5px; padding: 0 8px;
   border-radius: var(--r-sm); background: var(--bg-sub); border: 1px solid var(--border);
@@ -592,14 +629,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .rd-meta .sep { opacity: .5; }
 .rd-chips { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
 .rd-body {
-  margin-top: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-sub);
+  margin-top: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--bg);
   border: 1px solid var(--border); font-size: 12px; line-height: 1.7; color: var(--text-2);
   white-space: pre-wrap;
 }
 .rd-files { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 .rd-files .fh {
   height: 30px; display: flex; align-items: center; gap: 7px; padding: 0 10px;
-  background: var(--bg-sub); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-2);
+  background: var(--bg); border-bottom: 1px solid var(--border); font-size: 12px; color: var(--text-2);
 }
 .rd-files .fh b { font-weight: 600; color: var(--text); }
 .rd-files .fh .n { font-family: var(--mono); font-size: 11px; color: var(--text-3); }
@@ -877,6 +914,19 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .welcome-points span {
   font-size: 10.5px; color: var(--text-3); padding: 3px 7px; border-radius: 4px;
   border: 1px solid var(--border); background: var(--bg);
+}
+
+/* 交互过渡：悬停 / 选中 / 聚焦一律走 90ms，不再瞬间跳色。
+   整份样式原先只有 2 处 transition —— 按钮、列表行、标签全是硬切，鼠标扫过一片
+   文件时颜色一格一格地闪。这是「手感生硬」最直接的来源，也不需要改任何结构。 */
+.btn, .chip, .icon-btn, .side-row, .file-row, .hrow, .ctx-item,
+.vs-btn, .tab, .tab-add, .tab-x, .sel-dot, .link, .theme-card,
+.hist-more, .tool-split, .tool-caret, .frow, .up-item, .check input {
+  transition:
+    background-color var(--dur-fast) var(--ease),
+    border-color var(--dur-fast) var(--ease),
+    color var(--dur-fast) var(--ease),
+    box-shadow var(--dur-fast) var(--ease);
 }
 
 @media (prefers-reduced-motion: reduce) {

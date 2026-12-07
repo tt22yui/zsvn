@@ -99,7 +99,7 @@ export interface AppErrorShape {
   detail?: string;
 }
 
-export type ModalName = 'checkout' | 'update' | 'commit' | 'settings' | 'diff' | 'conflict' | null;
+export type ModalName = 'checkout' | 'update' | 'settings' | 'diff' | 'conflict' | null;
 
 export interface UpdatePreview {
   loading: boolean;
