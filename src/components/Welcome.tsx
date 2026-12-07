@@ -19,7 +19,7 @@ export function Welcome() {
   };
 
   return (
-    <div className="welcome">
+    <div className="welcome" data-region="I">
       <div className="welcome-card">
         <BrandMark size={44} />
         <h1>zsvn</h1>

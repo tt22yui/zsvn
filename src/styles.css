@@ -133,7 +133,10 @@
   --shadow-tab: 0 1px 2px rgba(60, 48, 32, .16);
 }
 
-* { box-sizing: border-box; }
+/* 全局禁选：默认一个字符都选不中，白名单见下一条。 */
+* { box-sizing: border-box; user-select: none; }
+/* 唯一白名单：输入控件 + 显式标了 `.allow-select` 的区域（diff、修订正文、toast 详情…）。 */
+input, textarea, [contenteditable="true"], [contenteditable="true"] *, .allow-select, .allow-select * { user-select: text; }
 html, body, #root { height: 100%; background: transparent; }
 body {
   margin: 0;
@@ -143,7 +146,6 @@ body {
   font-family: var(--font);
   font-size: var(--fs-md);
   -webkit-font-smoothing: antialiased;
-  user-select: none;
 }
 button, input, textarea, select { font: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; cursor: pointer; }
@@ -159,6 +161,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 ::-webkit-scrollbar-thumb:hover { background: var(--text-3); background-clip: padding-box; }
 ::-webkit-scrollbar-track { background: transparent; }
 
+/* J · 外壳。描边用 `::after` 覆盖层：不占布局，还原↔最大化之间零尺寸差。 */
 .app {
   height: 100vh;
   display: flex;
@@ -167,13 +170,21 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   color: var(--text);
   position: relative;
   overflow: hidden;
-  border: 1px solid var(--app-border);
+  border: 0;
   border-radius: 10px;
 }
-[data-max="1"] .app {
-  border-radius: 0;
-  border-color: transparent;
+.app::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--app-border);
+  pointer-events: none;
+  z-index: 1000;
 }
+[data-max="1"] .app { border-radius: 0; }
+/* 真的 0px：不是 transparent，所以最大化时边缘没有任何残留。 */
+[data-max="1"] .app::after { display: none; }
 .titlebar button:focus-visible,
 .statusbar button:focus-visible {
   outline-offset: -2px;
@@ -236,7 +247,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .toolbar {
   height: 52px; flex: 0 0 52px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center; gap: 0; padding: 0 10px;
-  background: var(--bg); border-bottom: 1px solid var(--border); user-select: none;
+  background: var(--bg); border-bottom: 1px solid var(--border);
 }
 .toolbar-left, .toolbar-right { display: flex; align-items: center; gap: 8px; min-width: 0; overflow: hidden; }
 .toolbar-right { justify-self: end; }
@@ -328,8 +339,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .btn.sm { height: 26px; padding: 0 9px; font-size: 12px; }
 
 /* 主体 */
-.body { flex: 1 1 auto; display: flex; min-height: 0; }
-.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); }
+.body { flex: 1 1 auto; display: flex; min-height: 0; }.panel { display: flex; flex-direction: column; min-height: 0; min-width: 0; background: var(--bg); }
 .list-panel { flex: 0 0 calc((100% - 220px) * .56); border-right: 1px solid var(--border); }
 .detail-panel { flex: 1 1 auto; }
 
@@ -374,7 +384,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 .side-note .ic { margin-top: 1px; flex: none; opacity: .8; }
 
-/* 变更 / 历史视图外壳 */
+/* D · 清单区（变更列表 / 历史列表） */
 .changes-view, .history-view { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 .changes-detail { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 .panel-head {
@@ -461,7 +471,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .panel-foot span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .panel-foot b { color: var(--text-2); font-weight: 600; font-family: var(--mono); }
 
-/* E · 提交框 + 预览 */
+/* E · 详情区（提交框 + 预览） */
 .commit-card { flex: none; padding: 10px 14px; border-bottom: 1px solid var(--border); }
 .cc-head { display: flex; align-items: center; gap: 8px; height: 22px; margin-bottom: 6px; }
 .cc-head b { font-size: 13px; font-weight: 650; }
@@ -473,7 +483,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .cc-msg textarea {
   display: block; width: 100%; height: 84px; resize: none; border: 0; outline: none;
   background: transparent; color: var(--text); padding: 9px 10px; font: 13px/1.65 var(--font);
-  user-select: text;
 }
 .cc-msg textarea::placeholder { color: var(--text-3); }
 .cc-tools { display: flex; align-items: center; gap: 6px; margin-top: 7px; min-height: 22px; }
@@ -513,7 +522,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .preview-head .icon-btn { margin-left: auto; }
 .diff {
   flex: 1 1 auto; overflow: auto; padding: 3px 0 8px;
-  font-family: var(--mono); font-size: 11px; line-height: 18px; user-select: text;
+  font-family: var(--mono); font-size: 11px; line-height: 18px;
 }
 .dl {
   display: grid; grid-template-columns: 36px 16px minmax(0, 1fr); align-items: baseline;
@@ -585,7 +594,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 .rd-body {
   margin-top: 12px; padding: 10px 12px; border-radius: var(--r); background: var(--bg-sub);
   border: 1px solid var(--border); font-size: 12px; line-height: 1.7; color: var(--text-2);
-  white-space: pre-wrap; user-select: text;
+  white-space: pre-wrap;
 }
 .rd-files { margin-top: 14px; border: 1px solid var(--border); border-radius: var(--r); overflow: hidden; }
 .rd-files .fh {
@@ -637,7 +646,7 @@ button.frow:hover { background: var(--bg-hover); color: var(--text); }
   100% { transform: translateX(430%); }
 }
 
-/* 弹窗 */
+/* G · 弹窗层（层级 60） */
 .backdrop {
   position: absolute; inset: 0; z-index: 60; display: grid; place-items: center;
   background: var(--overlay); padding: 20px;
@@ -726,7 +735,7 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .cm-msg {
   width: 100%; height: 92px; resize: none; padding: 9px 10px; border-radius: var(--r);
   border: 1px solid var(--border); background: var(--bg-input); color: var(--text);
-  font: 13px/1.65 var(--font); outline: none; user-select: text;
+  font: 13px/1.65 var(--font); outline: none;
 }
 .cm-msg:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-weak); }
 .cm-checks {
@@ -783,7 +792,7 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 }
 .modal-diff {
   flex: 1 1 auto; overflow: auto; background: var(--bg); padding: 4px 0 10px;
-  font-family: var(--mono); font-size: 11px; line-height: 19px; user-select: text;
+  font-family: var(--mono); font-size: 11px; line-height: 19px;
 }
 .modal-diff .dl { grid-template-columns: 40px 16px minmax(0, 1fr); }
 
@@ -798,7 +807,7 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .cf-sub { font-size: 11px; color: var(--text-3); margin-top: 3px; }
 .cf-actions { display: flex; gap: 6px; flex: none; }
 
-/* Toast */
+/* H · 浮层：toast（层级 70） */
 .toast-host {
   position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); z-index: 70;
   display: flex; flex-direction: column; gap: 6px; pointer-events: none;
@@ -818,15 +827,33 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 .toast-body summary { cursor: pointer; }
 .toast-body pre {
   margin: 4px 0 0; max-height: 180px; overflow: auto; white-space: pre-wrap;
-  font: 10.5px/1.5 var(--mono); color: var(--text-2); user-select: text;
+  font: 10.5px/1.5 var(--mono); color: var(--text-2);
 }
 .toast-x { width: 20px; height: 20px; flex: none; display: grid; place-items: center; color: var(--text-3); border-radius: 4px; }
 .toast-x:hover { background: var(--bg-hover); color: var(--text); }
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
+/* 右键菜单（浮层，层级 100：在 toast 之上、窗框描边之下） */
+.ctx-menu {
+  position: fixed; z-index: 100; min-width: 184px; padding: 5px;
+  background: var(--bg-raise); border: 1px solid var(--border-strong); border-radius: 8px;
+  box-shadow: var(--shadow);
+}
+.ctx-item {
+  display: flex; align-items: center; gap: 18px; width: 100%; height: 28px; padding: 0 8px;
+  border-radius: var(--r-sm); color: var(--text); font-size: 12px; text-align: left;
+}
+.ctx-item:hover:not(:disabled) { background: var(--bg-hover); }
+.ctx-item:disabled { color: var(--text-disabled); }
+.ctx-label { flex: 1; min-width: 0; }
+.ctx-key {
+  flex: none; color: var(--text-3); font: 11px var(--mono);
+}
+.ctx-item:disabled .ctx-key { color: var(--text-disabled); }
 
 
-/* 欢迎页 */
+
+/* I · 空态（欢迎页） */
 .welcome { flex: 1 1 auto; display: grid; place-items: center; background: var(--bg); }
 .welcome-card {
   width: 460px; max-width: calc(100% - 48px); display: flex; flex-direction: column; align-items: center;

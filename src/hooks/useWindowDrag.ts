@@ -22,6 +22,14 @@ const IGNORE_SELECTOR = [
   '.tab',
 ].join(',');
 
+/** 拖拽白名单：只有带这个属性的容器内的空白能拖（当前只有标题栏）。 */
+const DRAG_REGION_SELECTOR = '[data-drag-region]';
+
+export interface WindowDragOptions {
+  /** true：只有 `[data-drag-region]` 内的空白可拖；false：任意空白可拖（还原态现状） */
+  maximized: boolean;
+}
+
 function isTextSelectable(target: HTMLElement): boolean {
   let node: HTMLElement | null = target;
   while (node) {
@@ -37,8 +45,10 @@ function isTextSelectable(target: HTMLElement): boolean {
  * - 监听挂在 window：圆角外那几像素落在 body 上，挂在 .app 里会漏掉。
  * - 4px 阈值才 startDragging：否则下一次 click 会被系统拖动循环吃掉。
  * - 按钮 / 输入 / 列表整行 / 可选文字区域都排除。
+ * - **最大化态**只认 `[data-drag-region]` 里的空白：这时窗口已经贴满屏，
+ *   在列表留白或状态栏上按下只会触发系统的「拖出还原」，不是用户想要的动作。
  */
-export function useWindowDrag(): void {
+export function useWindowDrag({ maximized }: WindowDragOptions): void {
   useEffect(() => {
     if (!('__TAURI_INTERNALS__' in window)) return;
 
@@ -65,6 +75,7 @@ export function useWindowDrag(): void {
       if (!target) return;
       if (target.closest(IGNORE_SELECTOR)) return;
       if (isTextSelectable(target)) return;
+      if (maximized && !target.closest(DRAG_REGION_SELECTOR)) return;
 
       startX = event.clientX;
       startY = event.clientY;
@@ -89,5 +100,5 @@ export function useWindowDrag(): void {
       window.removeEventListener('mousedown', onDown);
       cleanup();
     };
-  }, []);
+  }, [maximized]);
 }

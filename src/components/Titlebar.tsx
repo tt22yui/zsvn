@@ -47,7 +47,13 @@ export function Titlebar({ maximized }: { maximized: boolean }) {
   };
 
   return (
-    <header className="titlebar" onDoubleClick={onTitlebarDoubleClick}>
+    <header
+      className="titlebar"
+      data-region="A"
+      // 最大化态的拖拽白名单：只有这里面的空白能拖窗口。
+      data-drag-region
+      onDoubleClick={onTitlebarDoubleClick}
+    >
       <div className="brand">
         <BrandMark />
       </div>

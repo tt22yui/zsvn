@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { useApp } from './store';
 import { useWindowDrag } from './hooks/useWindowDrag';
 import { useWindowFrame } from './hooks/useWindowFrame';
+import { useContextMenuGuard } from './hooks/useContextMenu';
 import type { Theme } from './lib/types';
 import { Titlebar } from './components/Titlebar';
 import { Toolbar } from './components/Toolbar';
@@ -14,6 +15,7 @@ import { StatusBar } from './components/StatusBar';
 import { Toast } from './components/Toast';
 import { ModalHost } from './components/ModalHost';
 import { Welcome } from './components/Welcome';
+import { ContextMenu } from './components/ContextMenu';
 
 const THEMES: Theme[] = ['dark', 'light', 'warm'];
 
@@ -29,7 +31,8 @@ export default function App() {
   const openModal = useApp((state) => state.openModal);
   const frame = useWindowFrame();
 
-  useWindowDrag();
+  useWindowDrag({ maximized: frame.maximized });
+  useContextMenuGuard();
 
   useEffect(() => {
     void bootstrap();
@@ -87,17 +90,17 @@ export default function App() {
   }, [refresh, setTheme, setView, openModal, theme]);
 
   return (
-    <div className="app">
+    <div className="app" data-region="J">
       <Titlebar maximized={frame.maximized} />
       {wc ? (
         <>
           <Toolbar />
           <div className="body">
             <Sidebar />
-            <section className="panel list-panel">
+            <section className="panel list-panel" data-region="D">
               {view === 'changes' ? <ChangeList /> : <HistoryList />}
             </section>
-            <section className="panel detail-panel">
+            <section className="panel detail-panel" data-region="E">
               {view === 'changes' ? <ChangesDetail /> : <RevisionDetail />}
             </section>
           </div>
@@ -115,6 +118,7 @@ export default function App() {
 
       <Toast />
       <ModalHost />
+      <ContextMenu />
     </div>
   );
 }
