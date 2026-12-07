@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
-use crate::error::AppError;
-use crate::model::WcInfo;
+use crate::contract::AppError;
+use crate::contract::WcInfo;
 
 use super::{attr_u32, child, child_text, normalize_path, parse_doc, runner, LOCAL_TIMEOUT};
 
@@ -97,10 +97,18 @@ fn read_basic(path: &str) -> Result<Basic, AppError> {
         branch_dir: branch_dir_from(&relative_url),
         relative_url,
         revision: attr_u32(entry, "revision").unwrap_or(0),
-        repo_root: repository.map(|node| child_text(node, "root")).unwrap_or_default(),
-        last_changed_rev: commit.and_then(|node| attr_u32(node, "revision")).unwrap_or(0),
-        last_changed_author: commit.map(|node| child_text(node, "author")).unwrap_or_default(),
-        last_changed_at: commit.map(|node| child_text(node, "date")).unwrap_or_default(),
+        repo_root: repository
+            .map(|node| child_text(node, "root"))
+            .unwrap_or_default(),
+        last_changed_rev: commit
+            .and_then(|node| attr_u32(node, "revision"))
+            .unwrap_or(0),
+        last_changed_author: commit
+            .map(|node| child_text(node, "author"))
+            .unwrap_or_default(),
+        last_changed_at: commit
+            .map(|node| child_text(node, "date"))
+            .unwrap_or_default(),
     })
 }
 

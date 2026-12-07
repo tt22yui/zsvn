@@ -2,12 +2,12 @@ use std::collections::BTreeSet;
 use std::fs;
 use std::path::Path;
 
-use crate::error::AppError;
-use crate::model::{LockInfo, StatusSnapshot, SvnChange};
+use crate::contract::AppError;
+use crate::contract::{LockInfo, StatusSnapshot, SvnChange};
 
 use super::{
-    attr, attr_u32, child, child_text, info, kids, normalize_path, parse_doc, runner, LOCAL_TIMEOUT,
-    NETWORK_TIMEOUT,
+    attr, attr_u32, child, child_text, info, kids, normalize_path, parse_doc, runner,
+    LOCAL_TIMEOUT, NETWORK_TIMEOUT,
 };
 
 /// 摊开未版本化目录时跳过的目录名。
@@ -130,9 +130,7 @@ pub fn parse_status(xml: &str, root: &Path) -> Result<StatusSnapshot, AppError> 
 
     expand_unversioned_dirs(&mut snapshot.changes, root, unversioned_dirs);
     attach_conflict_copies(&mut snapshot.changes);
-    snapshot
-        .changes
-        .sort_by(|a, b| a.path.cmp(&b.path));
+    snapshot.changes.sort_by(|a, b| a.path.cmp(&b.path));
 
     Ok(snapshot)
 }
@@ -158,11 +156,7 @@ fn letter_for(item: &str, props: &str, tree_conflicted: bool) -> &'static str {
     }
 }
 
-fn expand_unversioned_dirs(
-    changes: &mut Vec<SvnChange>,
-    root: &Path,
-    dirs: Vec<String>,
-) {
+fn expand_unversioned_dirs(changes: &mut Vec<SvnChange>, root: &Path, dirs: Vec<String>) {
     let mut seen: BTreeSet<String> = changes.iter().map(|change| change.path.clone()).collect();
     for dir in dirs {
         walk_dir(&root.join(&dir), &dir, changes, &mut seen);

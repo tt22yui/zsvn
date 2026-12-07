@@ -1,9 +1,12 @@
 use std::path::Path;
 
-use crate::error::AppError;
-use crate::model::{LogPage, Revision, RevisionDetail, SvnChange};
+use crate::contract::AppError;
+use crate::contract::{LogPage, Revision, RevisionDetail, SvnChange};
 
-use super::{attr, attr_u32, child, child_text, info, kids, normalize_path, parse_doc, runner, NETWORK_TIMEOUT};
+use super::{
+    attr, attr_u32, child, child_text, info, kids, normalize_path, parse_doc, runner,
+    NETWORK_TIMEOUT,
+};
 
 /// 一次最多取多少条：`skip` 很大时不要把整段历史灌进内存。
 const MAX_WINDOW: u32 = 2000;
@@ -11,22 +14,12 @@ const MAX_WINDOW: u32 = 2000;
 /// 读一页历史。
 ///
 /// svn 没有 `--skip`：第 2 页靠 `-l (skip + limit)` 多取一段再丢掉前 `skip` 条。
-pub fn page(
-    path: &str,
-    skip: u32,
-    limit: u32,
-    query: Option<&str>,
-) -> Result<LogPage, AppError> {
+pub fn page(path: &str, skip: u32, limit: u32, query: Option<&str>) -> Result<LogPage, AppError> {
     let root = info::wc_root(path)?;
     page_at(&root, skip, limit, query)
 }
 
-fn page_at(
-    root: &Path,
-    skip: u32,
-    limit: u32,
-    query: Option<&str>,
-) -> Result<LogPage, AppError> {
+fn page_at(root: &Path, skip: u32, limit: u32, query: Option<&str>) -> Result<LogPage, AppError> {
     let limit = if limit == 0 { 200 } else { limit };
     let window = skip.saturating_add(limit).min(MAX_WINDOW);
     let window_arg = format!("-l{}", window);
@@ -82,9 +75,10 @@ pub fn revision(path: &str, rev: u32) -> Result<RevisionDetail, AppError> {
     }
 
     let mut revisions = parse_log(&out.stdout)?;
-    let head = revisions.drain(..1).next().ok_or_else(|| {
-        AppError::new("SVN_FAILED", "这条 revision 没有返回内容")
-    })?;
+    let head = revisions
+        .drain(..1)
+        .next()
+        .ok_or_else(|| AppError::new("SVN_FAILED", "这条 revision 没有返回内容"))?;
 
     let body = match head.msg.split_once('\n') {
         Some((_, rest)) => rest.trim().to_string(),

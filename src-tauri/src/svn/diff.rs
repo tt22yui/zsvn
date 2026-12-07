@@ -1,8 +1,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::error::AppError;
-use crate::model::DiffResult;
+use crate::contract::AppError;
+use crate::contract::DiffResult;
 
 use super::{info, runner, sanitize_rel, LOCAL_TIMEOUT};
 
@@ -20,7 +20,14 @@ pub fn run(path: &str, file: &str, rev: Option<u32>) -> Result<DiffResult, AppEr
     let rev_text;
     let args: Vec<&str> = if let Some(rev) = rev {
         rev_text = rev.to_string();
-        vec!["diff", "-c", rev_text.as_str(), "--internal-diff", "--", &file]
+        vec![
+            "diff",
+            "-c",
+            rev_text.as_str(),
+            "--internal-diff",
+            "--",
+            &file,
+        ]
     } else {
         vec!["diff", "--internal-diff", "--", &file]
     };
@@ -36,7 +43,9 @@ pub fn run(path: &str, file: &str, rev: Option<u32>) -> Result<DiffResult, AppEr
         return Err(runner::failure("diff", &out));
     }
 
-    let binary = out.stdout.contains("Cannot display: file marked as a binary type");
+    let binary = out
+        .stdout
+        .contains("Cannot display: file marked as a binary type");
     let truncated = out.stdout.len() > MAX_BYTES;
     let unified = if truncated {
         truncate_text(out.stdout)

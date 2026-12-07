@@ -1,7 +1,7 @@
 use std::path::Path;
 
-use crate::error::AppError;
-use crate::model::UpdateReport;
+use crate::contract::AppError;
+use crate::contract::UpdateReport;
 
 use super::{info, runner, NETWORK_TIMEOUT};
 
@@ -17,11 +17,7 @@ pub fn run(path: &str) -> Result<UpdateReport, AppError> {
 pub fn update_at(root: &Path) -> Result<UpdateReport, AppError> {
     let from_revision = info::svnversion_raw(root);
 
-    let out = runner::run(
-        root,
-        &["update", "--accept", "postpone"],
-        NETWORK_TIMEOUT,
-    )?;
+    let out = runner::run(root, &["update", "--accept", "postpone"], NETWORK_TIMEOUT)?;
     if !out.ok {
         return Err(runner::failure("update", &out));
     }

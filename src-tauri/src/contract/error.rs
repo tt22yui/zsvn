@@ -36,11 +36,8 @@ impl AppError {
     }
 
     pub fn not_a_wc(path: &str) -> Self {
-        Self::new(
-            "NOT_A_WC",
-            "这个目录不是 SVN 工作副本（没有 .svn 元数据）",
-        )
-        .with_detail(path.to_string())
+        Self::new("NOT_A_WC", "这个目录不是 SVN 工作副本（没有 .svn 元数据）")
+            .with_detail(path.to_string())
     }
 
     pub fn path_missing(path: &str) -> Self {

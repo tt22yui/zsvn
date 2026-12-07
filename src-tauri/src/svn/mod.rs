@@ -18,8 +18,8 @@ use std::time::Duration;
 
 use roxmltree::{Document, Node};
 
-use crate::error::AppError;
-use crate::model::SvnProbe;
+use crate::contract::AppError;
+use crate::contract::SvnProbe;
 
 pub mod runner;
 
@@ -70,7 +70,8 @@ pub fn attr<'a, 'input>(node: Node<'a, 'input>, name: &str) -> Option<&'a str> {
 }
 
 pub fn attr_u32(node: Node<'_, '_>, name: &str) -> Option<u32> {
-    node.attribute(name).and_then(|v| v.trim().parse::<u32>().ok())
+    node.attribute(name)
+        .and_then(|v| v.trim().parse::<u32>().ok())
 }
 
 pub fn normalize_path(raw: &str) -> String {
@@ -82,7 +83,10 @@ pub fn normalize_path(raw: &str) -> String {
 /// 拒绝绝对路径、盘符、`..` 与空段：这些路径会交给 `svn commit` / `svn diff`，
 /// 不能让前端一条 IPC 把目标指到工作副本外面。
 pub fn sanitize_rel(raw: &str) -> Result<String, AppError> {
-    let normalized = normalize_path(raw).trim().trim_start_matches("./").to_string();
+    let normalized = normalize_path(raw)
+        .trim()
+        .trim_start_matches("./")
+        .to_string();
     if normalized.is_empty()
         || normalized == "."
         || normalized.starts_with('/')

@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use wait_timeout::ChildExt;
 
-use crate::error::AppError;
+use crate::contract::AppError;
 
 /// 一次子进程的完整结果。
 pub struct RunOutput {

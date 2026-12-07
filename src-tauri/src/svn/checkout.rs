@@ -1,8 +1,8 @@
 use std::fs;
 use std::path::Path;
 
-use crate::error::AppError;
-use crate::model::WcInfo;
+use crate::contract::AppError;
+use crate::contract::WcInfo;
 
 use super::{info, runner, NETWORK_TIMEOUT};
 

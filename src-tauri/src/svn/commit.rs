@@ -1,8 +1,8 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use crate::error::AppError;
-use crate::model::CommitResult;
+use crate::contract::AppError;
+use crate::contract::CommitResult;
 
 use super::{info, runner, sanitize_rel, status, LOCAL_TIMEOUT, NETWORK_TIMEOUT};
 
@@ -82,11 +82,10 @@ pub fn commit_at(root: &Path, files: &[String], message: &str) -> Result<CommitR
     }
 
     let Some(revision) = committed_revision(&out.stdout) else {
-        return Err(AppError::new(
-            "SVN_NOTHING_TO_COMMIT",
-            "暂存的文件已经没有可提交的改动了",
-        )
-        .with_detail(out.stdout.trim_end().to_string()));
+        return Err(
+            AppError::new("SVN_NOTHING_TO_COMMIT", "暂存的文件已经没有可提交的改动了")
+                .with_detail(out.stdout.trim_end().to_string()),
+        );
     };
 
     Ok(CommitResult {
