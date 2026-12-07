@@ -11,6 +11,9 @@ src-tauri/bundle/
 
 # 本地验证 / 临时产物
 *.log
+*.log.*
+*.tmp
+logs/
 RELEASE_NOTES.md
 docs/screenshots/local/
 prototype/
