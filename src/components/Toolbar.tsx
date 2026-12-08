@@ -30,7 +30,9 @@ export function Toolbar() {
       <div className="toolbar-left">
         <span
           className="wc-chip"
-          title="当前工作副本；SVN 没有分支对象，trunk 只是仓库里的一个目录"
+          title="当前工作副本"
+          data-tip-card
+          data-tip-sub="SVN 没有分支对象：trunk 只是仓库里的一个目录，分支与标签都是目录的复制。"
         >
           <Icon name="folder" />
           <b>{baseName(wc.wcRoot)}</b>
@@ -45,9 +47,10 @@ export function Toolbar() {
           className="rev-chip"
           title={
             serverRevision !== null
-              ? `工作副本根目录 r${wc.revision}；服务器 r${serverRevision}`
-              : `工作副本根目录 r${wc.revision}`
+              ? `工作副本 r${wc.revision} · 服务器 r${serverRevision}`
+              : `工作副本 r${wc.revision}`
           }
+          data-tip-sub="工作副本修订来自 svn info，服务器修订来自 svn status -u"
         >
           <span className={incoming > 0 ? 'dot warn' : 'dot ok'} />
           r{wc.revision}
@@ -84,7 +87,8 @@ export function Toolbar() {
             className="btn tool-2l"
             disabled={Boolean(busy)}
             onClick={() => openModal('update')}
-            title="把工作副本更新到服务器最新（svn update）"
+            title="把工作副本更新到服务器最新"
+            data-tip-sub="保留本地改动，冲突留给你决定"
           >
             <Icon name="down" size={16} />
             <span className="tl">
@@ -108,7 +112,8 @@ export function Toolbar() {
             }
             focusCommitBoxSoon();
           }}
-          title="把光标放到右栏的提交信息框（Ctrl + K）"
+          title="把光标放到右栏的提交信息框"
+          data-tip-key="Ctrl+K"
         >
           <Icon name="check" size={16} />
           <span className="tl">
@@ -123,7 +128,8 @@ export function Toolbar() {
       <div className="toolbar-right">
         <button
           className="icon-btn"
-          title="刷新（F5）"
+          title="刷新"
+          data-tip-key="F5"
           disabled={Boolean(busy)}
           onClick={() => void refresh()}
         >

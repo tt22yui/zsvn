@@ -58,6 +58,7 @@ export function Sidebar() {
             <button
               className="icon-btn sm"
               title="复制仓库地址"
+              data-tip-sub="复制到剪贴板"
               style={{ marginRight: -4 }}
               onClick={copyUrl}
             >

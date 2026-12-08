@@ -44,7 +44,13 @@ export function StatusBar() {
         </span>
       ) : null}
       <div className="right">
-        <span className="mono" title="本机 svn 命令行版本">
+        <span
+          className="mono"
+          title="本机 svn 命令行版本"
+          data-tip-card
+          data-tip-sub="客户端只调用 svn CLI，不自带 libsvn"
+          data-tip-code="svn --version --quiet"
+        >
           svn {wc.svnVersion || '—'}
         </span>
         <span>v{__APP_VERSION__}</span>

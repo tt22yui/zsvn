@@ -41,7 +41,8 @@ export function HistoryList() {
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               placeholder="搜索信息 / 作者 / r1234"
-              title="只在已加载的修订中搜索（svn log 没有 --search）"
+              title="历史搜索"
+              data-tip-sub="只在已加载的修订中搜索（svn log 没有 --search）"
               aria-label="搜索修订"
             />
           </div>

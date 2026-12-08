@@ -951,15 +951,42 @@ select.select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--a
 @keyframes toast-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 /* 自绘 tooltip（层级 110：盖在弹窗与右键菜单之上，仍在窗框描边之下）。
-   只动 opacity —— 位置由组件用 inline transform 控制，动画改 transform 会打架。 */
+   位置由 @floating-ui/dom 用 inline left/top 定；容器只在数据就绪后播一次入场动画，
+   定位前是 visibility: hidden，所以量尺寸时不会闪在左上角。 */
 .tip-layer {
-  position: fixed; z-index: 110; max-width: 340px; padding: 5px 9px;
+  position: fixed; z-index: 110; pointer-events: none;
+  max-width: 320px; padding: 6px 10px 7px;
   border-radius: var(--r); background: var(--bg-raise); border: 1px solid var(--border-strong);
-  box-shadow: var(--shadow); color: var(--text); font-size: var(--fs-xs); line-height: 1.55;
-  white-space: pre-line; overflow-wrap: anywhere; pointer-events: none;
-  animation: tip-in var(--dur) var(--ease-out);
+  box-shadow: var(--shadow); color: var(--text);
+  white-space: pre-line; overflow-wrap: anywhere;
 }
-@keyframes tip-in { from { opacity: 0; } to { opacity: 1; } }
+.tip-layer[data-ready="true"] { animation: tip-in var(--dur) var(--ease-out); }
+.tip-head { display: flex; align-items: center; gap: 8px; }
+.tip-main { font-size: var(--fs-sm); font-weight: 500; line-height: 1.5; }
+.tip-sub { margin: 2px 0 0; font-size: var(--fs-xs); line-height: 1.65; color: var(--text-2); }
+.tip-kbd {
+  flex: none; font: var(--fs-2xs)/15px var(--mono); padding: 0 4px; border-radius: 4px;
+  border: 1px solid var(--border-strong); background: var(--bg-sub); color: var(--text-2);
+}
+
+/* C · 说明卡：给「需要讲清楚」的少数提示，多一层标题字重与底部分隔行 */
+.tip-layer[data-kind="card"] { max-width: 300px; padding: 9px 11px 10px; border-radius: 8px; }
+.tip-layer[data-kind="card"] .tip-main { font-weight: 600; }
+.tip-layer[data-kind="card"] .tip-sub { margin-top: 3px; }
+.tip-foot { margin-top: 7px; padding-top: 6px; border-top: 1px solid var(--border); }
+.tip-foot code { font: var(--fs-2xs)/1.6 var(--mono); color: var(--text-3); }
+
+/* 箭头：45° 方块只留外侧两条边，指向元素 */
+.tip-arrow {
+  position: absolute; width: 8px; height: 8px; transform: rotate(45deg);
+  background: var(--bg-raise); border: 1px solid var(--border-strong);
+}
+.tip-layer[data-side="bottom"] .tip-arrow { top: -5px; border-right: 0; border-bottom: 0; }
+.tip-layer[data-side="top"] .tip-arrow { bottom: -5px; border-left: 0; border-top: 0; }
+.tip-layer[data-side="right"] .tip-arrow { left: -5px; border-right: 0; border-top: 0; }
+.tip-layer[data-side="left"] .tip-arrow { right: -5px; border-left: 0; border-bottom: 0; }
+
+@keyframes tip-in { from { opacity: 0; transform: translateY(2px) scale(.985); } to { opacity: 1; transform: none; } }
 
 /* 右键菜单（浮层，层级 100：在 toast 之上、窗框描边之下） */
 .ctx-menu {
